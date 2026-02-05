@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener</title>
+    <style>
+        :root {
+            --primary: #6c63ff;
+            --secondary: #8e7cff;
+            --danger: #e74c3c;
+            --bg-dark: #020617;
+            --glass: rgba(255, 255, 255, 0.15);
+            --border: rgba(255, 255, 255, 0.25);
+            --text: #e5e7eb;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: "Poppins", "Segoe UI", sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #1e293b, #020617);
+            color: var(--text);
+        }
+
+        /* Heading */
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 32px;
+            letter-spacing: 1px;
+            color: #ffffff;
+        }
+
+        /* Generated URL */
+        p {
+            margin: 0 auto 25px;
+            padding: 14px 18px;
+            width: fit-content;
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        p a {
+            color: #a5b4fc;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        p a:hover {
+            text-decoration: underline;
+        }
+
+        /* Form */
+        form {
+            max-width: 480px;
+            margin: 0 auto 35px;
+            padding: 25px;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #d1d5db;
+        }
+
+        input[type="url"] {
+            width: 100%;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            font-size: 14px;
+        }
+
+        input::placeholder {
+            color: #cbd5f5;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Buttons */
+        button {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(108, 99, 255, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            margin-top: 30px;
+            border-collapse: collapse;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        thead {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+
+        thead th {
+            padding: 14px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #ffffff;
+        }
+
+        tbody tr {
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        th,
+        td {
+            padding: 14px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        td {
+            font-size: 14px;
+            color: #e5e7eb;
+        }
+
+        td a {
+            color: #a5b4fc;
+            font-weight: 500;
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        td a:hover {
+            text-decoration: underline;
+        }
+
+        /* Delete buttons */
+        .delete-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            padding: 7px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            border: none;
+            color: #ffffff;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: auto;
+        }
+
+        .delete-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.6);
+        }
+
+        .delete-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Table header actions */
+        .table-header-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Remove extra spacing in table forms */
+        thead form,
+        td form {
+            margin: 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 26px;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            form {
+                padding: 20px;
+            }
+        }
+    </style>
+
+
+</head>
+
+<body>
+
+    <h1>URL Shortener Service</h1>
+
+    <% if (locals.shortId) { %>
+        <p>
+            URL Generated:
+            <a href="http://localhost:3000/url/<%= shortId %>" target="_blank">
+                http://localhost:3000/url/<%= shortId %>
+            </a>
+        </p>
+        <% } %>
+
+            <form action="/url" method="POST">
+                <div>
+                    <label for="orignal">Enter URL</label>
+                    <input type="url" name="url" id="orignal" placeholder="https://example.com" required />
+                </div>
+
+                <button type="submit">Generate Short URL</button>
+            </form>
+
+            <% if (locals.urls) { %>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>S. No</th>
+                            <th>Short ID</th>
+                            <th>Redirect</th>
+                            <th>Clicks</th>
+                            <th>Generated URL</th>
+                            <th>
+                                <div class="table-header-actions">
+                                    <form action="/url/deleteAll" method="POST"
+                                        onsubmit="return confirm('Are you sure you want to delete ALL URLs?')">
+                                        <button type="submit" class="delete-btn">
+                                            Delete All
+                                        </button>
+                                    </form>
+                                </div>
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <% urls.forEach((url, index)=> { %>
+                            <tr>
+                                <td>
+                                    <%= index + 1 %>
+                                </td>
+                                <td>
+                                    <%= url.shortId %>
+                                </td>
+                                <td>
+                                    <%= url.redirectUrl %>
+                                </td>
+                                <td>
+                                    <%= url.visitHistory.length %>
+                                </td>
+                                <td>
+                                    <a href="http://localhost:3000/url/<%= url.shortId %>" target="_blank">
+                                        http://localhost:3000/url/<%= url.shortId %>
+                                    </a>
+                                </td>
+                                <td>
+                                    <form action="/url/delete/<%= url.shortId %>" method="POST"
+                                        onsubmit="return confirm('Are you sure you want to delete this URL?')">
+                                        <button class="delete-btn" type="submit">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <% }) %>
+                    </tbody>
+                </table>
+                <% } %>
+
+</body>
+
+</html>
